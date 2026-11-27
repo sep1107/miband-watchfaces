@@ -1,0 +1,55 @@
+{
+  "configVersion": "v2",
+  "app": {
+    "appId": 28374615,
+    "appName": "额度",
+    "appType": "watchface",
+    "version": {
+      "code": 1,
+      "name": "1.0.0"
+    },
+    "icon": "icon.png",
+    "vender": "sep",
+    "description": "Claude Code、Codex S、Codex C、Cursor 的 5H/7D，以及 DeepSeek 余额"
+  },
+  "permissions": [],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "1.0.0",
+      "target": "1.0.1",
+      "minVersion": "1.0.0"
+    }
+  },
+  "targets": {
+    "smart-band-7": {
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 0,
+          "lockscreen": 0
+        }
+      },
+      "platforms": [
+        { "name": "smart-band-7", "deviceSource": 260 },
+        { "name": "smart-band-7", "deviceSource": 261 },
+        { "name": "smart-band-7", "deviceSource": 262 },
+        { "name": "smart-band-7", "deviceSource": 263 },
+        { "name": "smart-band-7", "deviceSource": 264 },
+        { "name": "smart-band-7", "deviceSource": 265 },
+        { "name": "smart-band-7", "deviceSource": 266 }
+      ],
+      "designWidth": 192
+    }
+  },
+  "i18n": {
+    "zh-CN": {
+      "appName": "额度"
+    },
+    "en-US": {
+      "appName": "Quota"
+    }
+  },
+  "defaultLanguage": "zh-CN",
+  "debug": false
+}

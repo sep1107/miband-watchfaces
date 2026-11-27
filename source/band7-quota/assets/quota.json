@@ -1,0 +1,21 @@
+{
+  "sample": false,
+  "deepseek": "¥6.78",
+  "claude": {
+    "five_hour": 0,
+    "seven_day": 0
+  },
+  "codex_s": {
+    "five_hour": 93,
+    "seven_day": 41
+  },
+  "codex_c": {
+    "five_hour": null,
+    "seven_day": 68
+  },
+  "cursor": {
+    "five_hour": null,
+    "seven_day": 34
+  },
+  "updated": "2026-11-27T15:47:58+0800"
+}

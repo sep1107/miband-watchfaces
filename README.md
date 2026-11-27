@@ -13,6 +13,12 @@
 | --- | --- |
 | `miband7.bin` | 小米手环 7 NFC 原始表盘 |
 
+## 手环 7 NFC 额度表盘
+
+`source/band7-quota/` 是手环 7 横屏额度表盘。阅读时的格局是 490×192，沿用 TIME FLIES：左边大时间，右边四张卡片。卡片是 Claude Code、Codex S、Codex C、Cursor，各有 5H 和 7D 已用比例；Cursor 没有 5H 窗口时显示 `--`。DeepSeek 余额在时间下方。Grok 不显示。
+
+手环屏幕本身是 192×490。表盘把这张横屏图顺时针转进竖屏像素，戴上后把屏幕逆时针转 90° 来看。`assets/quota.json` 里是示例数字；手环不能自己请求看板，实时数字要等手机写入。改画面后运行 `python3 source/band7-quota/build_face.py`，再用 zmake 打包。安装包在 `source/band7-quota/dist/`，不提交到主分支。
+
 ## Xiaomi Smart Band 10 Pro 开发状态
 
 当前研究版本为 **v0.8.0**。真实设备和 Mi Fitness 表盘缓存已经确认官方目标：

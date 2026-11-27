@@ -1,0 +1,22 @@
+{
+  "def_format": "TGA-RLP",
+  "auto_rgba": true,
+  "encode_mode": "dialog",
+  "package_extension": "bin",
+  "esbuild": false,
+  "with_uglifyjs": false,
+  "with_zepp_preview": false,
+  "add_preview_asset": false,
+  "with_adb": false,
+  "with_zeus_compat": true,
+  "zeus_target": "smart-band-7",
+  "zeus_platforms": [
+    { "name": "smart-band-7", "deviceSource": 260 },
+    { "name": "smart-band-7", "deviceSource": 261 },
+    { "name": "smart-band-7", "deviceSource": 262 },
+    { "name": "smart-band-7", "deviceSource": 263 },
+    { "name": "smart-band-7", "deviceSource": 264 },
+    { "name": "smart-band-7", "deviceSource": 265 },
+    { "name": "smart-band-7", "deviceSource": 266 }
+  ]
+}
