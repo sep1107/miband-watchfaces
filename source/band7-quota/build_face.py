@@ -600,7 +600,8 @@ def main():
             a = check.getpixel((x, y))
             b = restored.getpixel((x, y))
             diff = max(diff, max(abs(a[i] - b[i]) for i in range(4)))
-    preview_dir = Path("/Users/sep/.cursor")
+    preview_dir = ROOT / "build"
+    preview_dir.mkdir(exist_ok=True)
     check.save(preview_dir / "band7-mapping-check.png")
     device.save(preview_dir / "band7-device-preview.png")
     print(f"mapping-diff={diff}")
