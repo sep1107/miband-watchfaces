@@ -8,10 +8,10 @@ HEIGHT = 192
 SCALE = 2
 TRACK = (36, 36, 36, 255)
 CARDS = [
-    {"title": "Claude Code", "color": (232, 132, 60, 255), "rows": (("5H", 36), ("7D", 22)), "origin": (186, 12)},
-    {"title": "Codex S", "color": (61, 220, 151, 255), "rows": (("5H", 62), ("7D", 41)), "origin": (332, 12)},
-    {"title": "Codex C", "color": (47, 191, 138, 255), "rows": (("5H", 18), ("7D", 55)), "origin": (186, 100)},
-    {"title": "Cursor", "color": (108, 140, 255, 255), "rows": (("5H", None), ("7D", 15)), "origin": (332, 100)},
+    {"title": "Claude Code", "color": (232, 132, 60, 255), "rows": (("5H", 64), ("7D", 78)), "origin": (186, 12)},
+    {"title": "Codex S", "color": (61, 220, 151, 255), "rows": (("5H", 38), ("7D", 59)), "origin": (332, 12)},
+    {"title": "Codex C", "color": (47, 191, 138, 255), "rows": (("5H", 82), ("7D", 45)), "origin": (186, 100)},
+    {"title": "AG Gemini", "color": (108, 140, 255, 255), "rows": (("5H", 75), ("7D", 90)), "origin": (332, 100)},
 ]
 
 
@@ -53,7 +53,7 @@ def meter(draw, origin, used, color):
 def card(draw, spec):
     x, y = spec["origin"]
     width, height = 142, 80
-    rounded(draw, (x, y, x + width, y + height), 10, fill=(16, 16, 16, 255), outline=(42, 42, 42, 255))
+    rounded(draw, (x, y, x + width, y + height), 10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
     text(draw, spec["title"], (x + 12, y + 16), font(13, True), spec["color"], "lm")
     for index, (label, used) in enumerate(spec["rows"]):
         row = y + 38 + index * 20
@@ -65,7 +65,7 @@ def card(draw, spec):
 def main():
     image = Image.new("RGBA", (WIDTH * SCALE, HEIGHT * SCALE), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
-    draw.line([176 * SCALE, 16 * SCALE, 176 * SCALE, 176 * SCALE], fill=(42, 42, 42, 255), width=SCALE)
+    draw.line([176 * SCALE, 16 * SCALE, 176 * SCALE, 176 * SCALE], fill=(48, 48, 48, 255), width=SCALE)
     text(draw, "21:08", (94, 58), font(38, True), (255, 255, 255, 255))
     text(draw, "11月17日  周二", (94, 98), cjk(13), (138, 138, 138, 255))
     text(draw, "DS", (94, 128), cjk(12), (138, 138, 138, 255))

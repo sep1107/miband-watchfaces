@@ -19,7 +19,6 @@ QUOTA_PATH = ROOT / "assets" / "quota.json"
 SENT_PATH = ROOT / "dist" / "last-sent.json"
 PACKAGE_PATH = ROOT / "dist" / "band7-quota.bin"
 COLLECTOR = Path("/Users/sep/Developer/应用Apps/远程墨水看板RemoteEinkDashboard/collector")
-LAUNCHER = Path("/Users/sep/Library/Application Support/RemoteEinkDashboard/push-cockpit.zsh")
 NODE = "/opt/homebrew/bin/node"
 ADB = "/opt/homebrew/bin/adb"
 SSH = "/usr/bin/ssh"
@@ -36,18 +35,15 @@ def run(args, **kwargs):
     return subprocess.run(args, check=True, text=True, capture_output=True, **kwargs)
 
 
-def used(account, key):
+def remaining(account, key):
     metric = account.get(key)
-    if not isinstance(metric, dict) or not isinstance(metric.get("used"), int):
+    if not isinstance(metric, dict):
         return None
-    return max(0, min(100, metric["used"]))
-
-
-def cursor_email():
-    for line in LAUNCHER.read_text(encoding="utf-8").splitlines():
-        if line.startswith("export CURSOR_ACCOUNT_EMAIL="):
-            return line.split("=", 1)[1].strip()
-    raise RuntimeError("Cursor account selector is missing")
+    if isinstance(metric.get("remaining"), int):
+        return max(0, min(100, metric["remaining"]))
+    if isinstance(metric.get("used"), int):
+        return max(0, min(100, 100 - metric["used"]))
+    return None
 
 
 def collect_local(script, extra_env=None):
@@ -79,19 +75,21 @@ def collect_deepseek():
 def collect_quota():
     claude = collect_local("push_cockpit_claude.mjs")[0]
     codex = collect_local("push_cockpit_codex.mjs")
-    cursor = collect_local("push_cockpit_cursor.mjs", {"CURSOR_ACCOUNT_EMAIL": cursor_email()})[0]
+    antigravity = collect_local("push_cockpit_antigravity.mjs")
     if len(codex) < 2:
         raise RuntimeError("Codex needs two accounts")
-    included = cursor.get("included_usage") or {}
-    if not isinstance(included.get("used"), int):
-        raise RuntimeError("Cursor usage is missing")
+    ag_gemini = next((item for item in antigravity if item.get("name") == "AG Gemini"), antigravity[0])
+    ag_five = remaining(ag_gemini, "five_hour")
+    ag_seven = remaining(ag_gemini, "seven_day")
+    if ag_five is None and ag_seven is None:
+        raise RuntimeError("Antigravity Gemini quota is missing")
     return {
         "sample": False,
         "deepseek": collect_deepseek(),
-        "claude": {"five_hour": used(claude, "five_hour"), "seven_day": used(claude, "seven_day")},
-        "codex_s": {"five_hour": used(codex[0], "five_hour"), "seven_day": used(codex[0], "seven_day")},
-        "codex_c": {"five_hour": used(codex[1], "five_hour"), "seven_day": used(codex[1], "seven_day")},
-        "cursor": {"five_hour": None, "seven_day": included["used"]},
+        "claude": {"five_hour": remaining(claude, "five_hour"), "seven_day": remaining(claude, "seven_day")},
+        "codex_s": {"five_hour": remaining(codex[0], "five_hour"), "seven_day": remaining(codex[0], "seven_day")},
+        "codex_c": {"five_hour": remaining(codex[1], "five_hour"), "seven_day": remaining(codex[1], "seven_day")},
+        "ag_gemini": {"five_hour": ag_five, "seven_day": ag_seven},
         "updated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
 

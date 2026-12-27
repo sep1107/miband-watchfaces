@@ -8,15 +8,15 @@ var CLOCK = [{"x": 112, "y": 46, "w": 44, "h": 21}, {"x": 112, "y": 67, "w": 44,
 var DATE = [{"x": 87, "y": 46, "w": 14, "h": 9}, {"x": 87, "y": 55, "w": 14, "h": 9}, {"x": 87, "y": 64, "w": 14, "h": 13}, {"x": 87, "y": 77, "w": 14, "h": 9}, {"x": 87, "y": 86, "w": 14, "h": 9}, {"x": 87, "y": 95, "w": 14, "h": 13}, {"x": 87, "y": 116, "w": 14, "h": 13}, {"x": 87, "y": 129, "w": 14, "h": 13}]
 var BALANCE = {"slots": 10, "centerX": 94, "top": 142, "height": 24, "widths": {"0": 11, "1": 11, "2": 11, "3": 11, "4": 11, "5": 11, "6": 11, "7": 11, "8": 11, "9": 11, "¥": 12, "$": 11, ".": 6, "-": 7}, "sources": {"0": "bl0.png", "1": "bl1.png", "2": "bl2.png", "3": "bl3.png", "4": "bl4.png", "5": "bl5.png", "6": "bl6.png", "7": "bl7.png", "8": "bl8.png", "9": "bl9.png", "¥": "blyen.png", "$": "blusd.png", ".": "bldot.png", "-": "bldash.png"}}
 var PERCENTS = [{"x": 135, "y": 282, "w": 14, "h": 34}, {"x": 115, "y": 282, "w": 14, "h": 34}, {"x": 135, "y": 428, "w": 14, "h": 34}, {"x": 115, "y": 428, "w": 14, "h": 34}, {"x": 47, "y": 282, "w": 14, "h": 34}, {"x": 27, "y": 282, "w": 14, "h": 34}, {"x": 47, "y": 428, "w": 14, "h": 34}, {"x": 27, "y": 428, "w": 14, "h": 34}]
-var BARS = [{key:'claude',row:'five_hour',x:226,y:47,w:62,h:6,color:0xE8843C},{key:'claude',row:'seven_day',x:226,y:67,w:62,h:6,color:0xE8843C},{key:'codex_s',row:'five_hour',x:372,y:47,w:62,h:6,color:0x3DDC97},{key:'codex_s',row:'seven_day',x:372,y:67,w:62,h:6,color:0x3DDC97},{key:'codex_c',row:'five_hour',x:226,y:135,w:62,h:6,color:0x2FBF8A},{key:'codex_c',row:'seven_day',x:226,y:155,w:62,h:6,color:0x2FBF8A},{key:'cursor',row:'five_hour',x:372,y:135,w:62,h:6,color:0x6C8CFF},{key:'cursor',row:'seven_day',x:372,y:155,w:62,h:6,color:0x6C8CFF}]
+var BARS = [{key:'claude',row:'five_hour',x:226,y:47,w:62,h:6,color:0xE8843C},{key:'claude',row:'seven_day',x:226,y:67,w:62,h:6,color:0xE8843C},{key:'codex_s',row:'five_hour',x:372,y:47,w:62,h:6,color:0x3DDC97},{key:'codex_s',row:'seven_day',x:372,y:67,w:62,h:6,color:0x3DDC97},{key:'codex_c',row:'five_hour',x:226,y:135,w:62,h:6,color:0x2FBF8A},{key:'codex_c',row:'seven_day',x:226,y:155,w:62,h:6,color:0x2FBF8A},{key:'ag_gemini',row:'five_hour',x:372,y:135,w:62,h:6,color:0x6C8CFF},{key:'ag_gemini',row:'seven_day',x:372,y:155,w:62,h:6,color:0x6C8CFF}]
 var WEEK_SRC = ['wa.png', 'wb.png', 'wc.png', 'wd.png', 'we.png', 'wf.png', 'wg.png']
 var SAMPLE = {
   sample: true,
   deepseek: '86.20',
-  claude: { five_hour: 36, seven_day: 22 },
-  codex_s: { five_hour: 62, seven_day: 41 },
-  codex_c: { five_hour: 18, seven_day: 55 },
-  cursor: { five_hour: null, seven_day: 15 },
+  claude: { five_hour: 64, seven_day: 78 },
+  codex_s: { five_hour: 38, seven_day: 59 },
+  codex_c: { five_hour: 82, seven_day: 45 },
+  ag_gemini: { five_hour: 75, seven_day: 90 },
   updated: ''
 }
 
@@ -90,8 +90,15 @@ function percentSrc(used) {
   return 'p' + text + '.png'
 }
 
-function makeImage(rect, src) {
-  return hmUI.createWidget(hmUI.widget.IMG, { x: rect.x, y: rect.y, w: rect.w, h: rect.h, src: src })
+function showLevels() {
+  if (typeof hmUI === 'undefined' || !hmUI.show_level) return 3
+  var normal = hmUI.show_level.ONLY_NORMAL || 1
+  var aod = hmUI.show_level.ONAL_AOD || hmUI.show_level.ONLY_AOD || 2
+  return normal | aod
+}
+
+function makeImage(rect, src, level) {
+  return hmUI.createWidget(hmUI.widget.IMG, { x: rect.x, y: rect.y, w: rect.w, h: rect.h, src: src, show_level: level })
 }
 
 function paint(widgets, sensor, quota) {
@@ -169,28 +176,31 @@ var faceDrawn = false
 function drawFace() {
   if (faceDrawn) return
   faceDrawn = true
+  var level = showLevels()
   var sensor = hmSensor.createSensor(hmSensor.id.TIME)
   var widgets = { clock: [], date: [], balance: [], percents: [], bars: [] }
   var index = 0
-  hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 192, h: 490, src: 'bg.png' })
-  for (index = 0; index < CLOCK.length; index++) widgets.clock.push(makeImage(CLOCK[index], 'ck0.png'))
-  for (index = 0; index < DATE.length; index++) widgets.date.push(makeImage(DATE[index], 'dt0.png'))
+  hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 192, h: 490, src: 'bg.png', show_level: level })
+  for (index = 0; index < CLOCK.length; index++) widgets.clock.push(makeImage(CLOCK[index], 'ck0.png', level))
+  for (index = 0; index < DATE.length; index++) widgets.date.push(makeImage(DATE[index], 'dt0.png', level))
   for (index = 0; index < BALANCE.slots; index++) {
-    widgets.balance.push(hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 1, h: 1, src: 'bl0.png' }))
+    widgets.balance.push(hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 1, h: 1, src: 'bl0.png', show_level: level }))
   }
-  for (index = 0; index < PERCENTS.length; index++) widgets.percents.push(makeImage(PERCENTS[index], 'pna.png'))
+  for (index = 0; index < PERCENTS.length; index++) widgets.percents.push(makeImage(PERCENTS[index], 'pna.png', level))
   for (index = 0; index < BARS.length; index++) {
     widgets.bars.push(hmUI.createWidget(hmUI.widget.FILL_RECT, {
       x: 192 - (BARS[index].y + BARS[index].h),
       y: BARS[index].x,
       w: BARS[index].h,
       h: 1,
-      color: BARS[index].color
+      color: BARS[index].color,
+      show_level: level
     }))
   }
   paint(widgets, sensor, loadQuota())
   hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
-    resume_call: function () { paint(widgets, sensor, loadQuota()) }
+    resume_call: function () { paint(widgets, sensor, loadQuota()) },
+    show_level: level
   })
   try {
     sensor.addEventListener(sensor.event.MINUTEEND, function () { paint(widgets, sensor, loadQuota()) })
@@ -215,8 +225,12 @@ try {
       onReady: function () {},
       onShow: function () {},
       onHide: function () {},
-      onDestory: function () {},
-      onDestroy: function () {}
+      onDestory: function () {
+        faceDrawn = false
+      },
+      onDestroy: function () {
+        faceDrawn = false
+      }
     })
   })()
 } catch (error) {

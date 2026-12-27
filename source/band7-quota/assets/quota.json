@@ -1,21 +1,21 @@
 {
   "sample": false,
-  "deepseek": "¥6.78",
+  "deepseek": "¥6.75",
   "claude": {
-    "five_hour": 0,
-    "seven_day": 0
+    "five_hour": 100,
+    "seven_day": 100
   },
   "codex_s": {
-    "five_hour": 93,
-    "seven_day": 41
+    "five_hour": 62,
+    "seven_day": 48
   },
   "codex_c": {
-    "five_hour": null,
-    "seven_day": 68
+    "five_hour": 0,
+    "seven_day": 51
   },
-  "cursor": {
-    "five_hour": null,
-    "seven_day": 34
+  "ag_gemini": {
+    "five_hour": 68,
+    "seven_day": 92
   },
-  "updated": "2026-11-27T15:47:58+0800"
+  "updated": "2026-12-27T12:02:48+0800"
 }

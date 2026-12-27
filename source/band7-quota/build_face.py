@@ -24,16 +24,16 @@ CARDS = [
     {"key": "claude", "title": "Claude Code", "color": (232, 132, 60, 255), "origin": (186, 12)},
     {"key": "codex_s", "title": "Codex S", "color": (61, 220, 151, 255), "origin": (332, 12)},
     {"key": "codex_c", "title": "Codex C", "color": (47, 191, 138, 255), "origin": (186, 100)},
-    {"key": "cursor", "title": "Cursor", "color": (108, 140, 255, 255), "origin": (332, 100)},
+    {"key": "ag_gemini", "title": "AG Gemini", "color": (108, 140, 255, 255), "origin": (332, 100)},
 ]
 ROWS = ("five_hour", "seven_day")
 WEEKDAYS = "一二三四五六日"
 SAMPLE = {
     "deepseek": "86.20",
-    "claude": (36, 22),
-    "codex_s": (62, 41),
-    "codex_c": (18, 55),
-    "cursor": (None, 15),
+    "claude": (64, 78),
+    "codex_s": (38, 59),
+    "codex_c": (82, 45),
+    "ag_gemini": (75, 90),
 }
 
 
@@ -94,10 +94,10 @@ def draw_chrome():
     draw = ImageDraw.Draw(image)
     title_font = font(13, True)
     label_font = font(11)
-    draw.line([(176, 16), (176, 176)], fill=(42, 42, 42, 255), width=1)
+    draw.line([(176, 16), (176, 176)], fill=(48, 48, 48, 255), width=1)
     for spec in CARDS:
         x, y = spec["origin"]
-        draw.rounded_rectangle((x, y, x + 142, y + 80), radius=10, fill=(16, 16, 16, 255), outline=(42, 42, 42, 255))
+        draw.rounded_rectangle((x, y, x + 142, y + 80), radius=10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
         draw.text((x + 12, y + 16), spec["title"], font=title_font, fill=spec["color"], anchor="lm")
         for index, label in enumerate(("5H", "7D")):
             row = y + 38 + index * 20
@@ -195,10 +195,10 @@ var WEEK_SRC = ['wa.png', 'wb.png', 'wc.png', 'wd.png', 'we.png', 'wf.png', 'wg.
 var SAMPLE = {
   sample: true,
   deepseek: '86.20',
-  claude: { five_hour: 36, seven_day: 22 },
-  codex_s: { five_hour: 62, seven_day: 41 },
-  codex_c: { five_hour: 18, seven_day: 55 },
-  cursor: { five_hour: null, seven_day: 15 },
+  claude: { five_hour: 64, seven_day: 78 },
+  codex_s: { five_hour: 38, seven_day: 59 },
+  codex_c: { five_hour: 82, seven_day: 45 },
+  ag_gemini: { five_hour: 75, seven_day: 90 },
   updated: ''
 }
 
@@ -272,8 +272,15 @@ function percentSrc(used) {
   return 'p' + text + '.png'
 }
 
-function makeImage(rect, src) {
-  return hmUI.createWidget(hmUI.widget.IMG, { x: rect.x, y: rect.y, w: rect.w, h: rect.h, src: src })
+function showLevels() {
+  if (typeof hmUI === 'undefined' || !hmUI.show_level) return 3
+  var normal = hmUI.show_level.ONLY_NORMAL || 1
+  var aod = hmUI.show_level.ONAL_AOD || hmUI.show_level.ONLY_AOD || 2
+  return normal | aod
+}
+
+function makeImage(rect, src, level) {
+  return hmUI.createWidget(hmUI.widget.IMG, { x: rect.x, y: rect.y, w: rect.w, h: rect.h, src: src, show_level: level })
 }
 
 function paint(widgets, sensor, quota) {
@@ -351,28 +358,31 @@ var faceDrawn = false
 function drawFace() {
   if (faceDrawn) return
   faceDrawn = true
+  var level = showLevels()
   var sensor = hmSensor.createSensor(hmSensor.id.TIME)
   var widgets = { clock: [], date: [], balance: [], percents: [], bars: [] }
   var index = 0
-  hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 192, h: 490, src: 'bg.png' })
-  for (index = 0; index < CLOCK.length; index++) widgets.clock.push(makeImage(CLOCK[index], 'ck0.png'))
-  for (index = 0; index < DATE.length; index++) widgets.date.push(makeImage(DATE[index], 'dt0.png'))
+  hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 192, h: 490, src: 'bg.png', show_level: level })
+  for (index = 0; index < CLOCK.length; index++) widgets.clock.push(makeImage(CLOCK[index], 'ck0.png', level))
+  for (index = 0; index < DATE.length; index++) widgets.date.push(makeImage(DATE[index], 'dt0.png', level))
   for (index = 0; index < BALANCE.slots; index++) {
-    widgets.balance.push(hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 1, h: 1, src: 'bl0.png' }))
+    widgets.balance.push(hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 1, h: 1, src: 'bl0.png', show_level: level }))
   }
-  for (index = 0; index < PERCENTS.length; index++) widgets.percents.push(makeImage(PERCENTS[index], 'pna.png'))
+  for (index = 0; index < PERCENTS.length; index++) widgets.percents.push(makeImage(PERCENTS[index], 'pna.png', level))
   for (index = 0; index < BARS.length; index++) {
     widgets.bars.push(hmUI.createWidget(hmUI.widget.FILL_RECT, {
       x: 192 - (BARS[index].y + BARS[index].h),
       y: BARS[index].x,
       w: BARS[index].h,
       h: 1,
-      color: BARS[index].color
+      color: BARS[index].color,
+      show_level: level
     }))
   }
   paint(widgets, sensor, loadQuota())
   hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
-    resume_call: function () { paint(widgets, sensor, loadQuota()) }
+    resume_call: function () { paint(widgets, sensor, loadQuota()) },
+    show_level: level
   })
   try {
     sensor.addEventListener(sensor.event.MINUTEEND, function () { paint(widgets, sensor, loadQuota()) })
@@ -397,8 +407,12 @@ try {
       onReady: function () {},
       onShow: function () {},
       onHide: function () {},
-      onDestory: function () {},
-      onDestroy: function () {}
+      onDestory: function () {
+        faceDrawn = false
+      },
+      onDestroy: function () {
+        faceDrawn = false
+      }
     })
   })()
 } catch (error) {
@@ -604,9 +618,19 @@ def main():
     preview_dir.mkdir(exist_ok=True)
     check.save(preview_dir / "band7-mapping-check.png")
     device.save(preview_dir / "band7-device-preview.png")
-    print(f"mapping-diff={diff}")
+    rgb_sum = 0
+    lit_pixels = 0
+    for r, g, b, _a in check.getdata():
+        if r or g or b:
+            lit_pixels += 1
+            rgb_sum += r + g + b
+    total_pixels = WIDTH * HEIGHT
+    opr = rgb_sum / (total_pixels * 3 * 255)
+    print(f"mapping-diff={diff} opr={opr:.4f} lit-ratio={lit_pixels / total_pixels:.4f}")
     if diff:
         raise RuntimeError(f"device mapping drifted by {diff}")
+    if opr > 0.10:
+        raise RuntimeError(f"AOD OPR {opr:.4f} exceeds 10% threshold")
 
 
 def device_box_to_landscape(rect, upright_size):

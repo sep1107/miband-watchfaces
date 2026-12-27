@@ -10,7 +10,7 @@
     },
     "icon": "icon.png",
     "vender": "sep",
-    "description": "Claude Code、Codex S、Codex C、Cursor 的 5H/7D，以及 DeepSeek 余额"
+    "description": "Claude Code、Codex S、Codex C、AG Gemini 的 5H/7D 剩余额度，以及 DeepSeek 余额"
   },
   "permissions": [],
   "runtime": {
@@ -27,7 +27,7 @@
           "path": "watchface/index",
           "main": 1,
           "editable": 0,
-          "lockscreen": 0
+          "lockscreen": 1
         }
       },
       "platforms": [
