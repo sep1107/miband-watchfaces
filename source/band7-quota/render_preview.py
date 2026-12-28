@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Landscape 490×192 quota face, using the TIME FLIES split: clock left, data cards right."""
+"""Landscape 490×192 quota face preview (2× HiDPI), matching build_face.py enlarged typography."""
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -7,11 +7,13 @@ WIDTH = 490
 HEIGHT = 192
 SCALE = 2
 TRACK = (36, 36, 36, 255)
+CARD_W = 148
+CARD_H = 88
 CARDS = [
-    {"title": "Claude Code", "color": (232, 132, 60, 255), "rows": (("5H", 64), ("7D", 78)), "origin": (186, 12)},
-    {"title": "Codex S", "color": (61, 220, 151, 255), "rows": (("5H", 38), ("7D", 59)), "origin": (332, 12)},
-    {"title": "Codex C", "color": (47, 191, 138, 255), "rows": (("5H", 82), ("7D", 45)), "origin": (186, 100)},
-    {"title": "AG Gemini", "color": (108, 140, 255, 255), "rows": (("5H", 75), ("7D", 90)), "origin": (332, 100)},
+    {"title": "Claude Code", "color": (232, 132, 60, 255), "rows": (("5H", 64), ("7D", 78)), "origin": (174, 6)},
+    {"title": "Codex S", "color": (61, 220, 151, 255), "rows": (("5H", 38), ("7D", 59)), "origin": (326, 6)},
+    {"title": "Codex C", "color": (47, 191, 138, 255), "rows": (("5H", 82), ("7D", 45)), "origin": (174, 98)},
+    {"title": "AG Gemini", "color": (108, 140, 255, 255), "rows": (("5H", 75), ("7D", 90)), "origin": (326, 98)},
 ]
 
 
@@ -20,8 +22,8 @@ def font(size, bold=False):
     return ImageFont.truetype(path, size * SCALE)
 
 
-def cjk(size):
-    return ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", size * SCALE, index=0)
+def cjk(size, bold=False):
+    return ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", size * SCALE, index=2 if bold else 0)
 
 
 def text(draw, value, point, face, fill, align="mm"):
@@ -38,38 +40,37 @@ def rounded(draw, box, radius, fill=None, outline=None, width=1):
     )
 
 
-def meter(draw, origin, used, color):
+def meter(draw, origin, value, color):
     x, y = origin
-    width = 62
-    height = 6
-    rounded(draw, (x, y, x + width, y + height), 3, fill=TRACK)
-    if used is None:
+    width = 52
+    height = 8
+    rounded(draw, (x, y, x + width, y + height), 4, fill=TRACK)
+    if value is None:
         return
-    filled = max(2, round(width * used / 100)) if used else 0
+    filled = max(2, round(width * value / 100)) if value else 0
     if filled:
-        rounded(draw, (x, y, x + filled, y + height), 3, fill=color)
+        rounded(draw, (x, y, x + filled, y + height), 4, fill=color)
 
 
 def card(draw, spec):
     x, y = spec["origin"]
-    width, height = 142, 80
-    rounded(draw, (x, y, x + width, y + height), 10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
-    text(draw, spec["title"], (x + 12, y + 16), font(13, True), spec["color"], "lm")
-    for index, (label, used) in enumerate(spec["rows"]):
-        row = y + 38 + index * 20
-        text(draw, label, (x + 12, row), font(11), (138, 138, 138, 255), "lm")
-        meter(draw, (x + 40, row - 3), used, spec["color"])
-        text(draw, "--" if used is None else f"{used}%", (x + width - 12, row), font(12, True), (255, 255, 255, 255), "rm")
+    rounded(draw, (x, y, x + CARD_W, y + CARD_H), 10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
+    text(draw, spec["title"], (x + 9, y + 18), font(17, True), spec["color"], "lm")
+    for index, (label, value) in enumerate(spec["rows"]):
+        row = y + 44 + index * 25
+        text(draw, label, (x + 9, row), font(14, True), (165, 165, 165, 255), "lm")
+        meter(draw, (x + 32, row - 4), value, spec["color"])
+        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 8, row), font(18, True), (255, 255, 255, 255), "rm")
 
 
 def main():
     image = Image.new("RGBA", (WIDTH * SCALE, HEIGHT * SCALE), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
-    draw.line([176 * SCALE, 16 * SCALE, 176 * SCALE, 176 * SCALE], fill=(48, 48, 48, 255), width=SCALE)
-    text(draw, "21:08", (94, 58), font(38, True), (255, 255, 255, 255))
-    text(draw, "11月17日  周二", (94, 98), cjk(13), (138, 138, 138, 255))
-    text(draw, "DS", (94, 128), cjk(12), (138, 138, 138, 255))
-    text(draw, "¥86.20", (94, 154), font(20, True), (255, 255, 255, 255))
+    draw.line([166 * SCALE, 14 * SCALE, 166 * SCALE, 178 * SCALE], fill=(48, 48, 48, 255), width=SCALE)
+    text(draw, "21:08", (87, 46), font(48, True), (255, 255, 255, 255))
+    text(draw, "11月17日 周二", (87, 92), cjk(16, True), (170, 170, 170, 255))
+    text(draw, "DS", (87, 122), font(15, True), (165, 165, 165, 255))
+    text(draw, "¥86.20", (87, 153), font(28, True), (255, 255, 255, 255))
     for spec in CARDS:
         card(draw, spec)
 

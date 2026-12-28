@@ -17,14 +17,16 @@ ASSETS = ROOT / "assets" / "smart-band-7"
 QUOTA = ROOT / "assets" / "quota.json"
 WIDTH = 490
 HEIGHT = 192
-CLOCK_CENTER = (94, 58)
-DATE_CENTER = (94, 98)
-BALANCE_CENTER = (94, 154)
+CLOCK_CENTER = (87, 46)
+DATE_CENTER = (87, 92)
+BALANCE_CENTER = (87, 153)
+CARD_W = 148
+CARD_H = 88
 CARDS = [
-    {"key": "claude", "title": "Claude Code", "color": (232, 132, 60, 255), "origin": (186, 12)},
-    {"key": "codex_s", "title": "Codex S", "color": (61, 220, 151, 255), "origin": (332, 12)},
-    {"key": "codex_c", "title": "Codex C", "color": (47, 191, 138, 255), "origin": (186, 100)},
-    {"key": "ag_gemini", "title": "AG Gemini", "color": (108, 140, 255, 255), "origin": (332, 100)},
+    {"key": "claude", "title": "Claude Code", "color": (232, 132, 60, 255), "origin": (174, 6)},
+    {"key": "codex_s", "title": "Codex S", "color": (61, 220, 151, 255), "origin": (326, 6)},
+    {"key": "codex_c", "title": "Codex C", "color": (47, 191, 138, 255), "origin": (174, 98)},
+    {"key": "ag_gemini", "title": "AG Gemini", "color": (108, 140, 255, 255), "origin": (326, 98)},
 ]
 ROWS = ("five_hour", "seven_day")
 WEEKDAYS = "一二三四五六日"
@@ -42,8 +44,8 @@ def font(size, bold=False):
     return ImageFont.truetype(path, size)
 
 
-def cjk(size):
-    return ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", size, index=0)
+def cjk(size, bold=False):
+    return ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", size, index=2 if bold else 0)
 
 
 def line_metrics(face):
@@ -92,19 +94,20 @@ def save(image, name):
 def draw_chrome():
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
-    title_font = font(13, True)
-    label_font = font(11)
-    draw.line([(176, 16), (176, 176)], fill=(48, 48, 48, 255), width=1)
+    title_font = font(17, True)
+    label_font = font(14, True)
+    ds_font = font(15, True)
+    draw.line([(166, 14), (166, 178)], fill=(48, 48, 48, 255), width=1)
     for spec in CARDS:
         x, y = spec["origin"]
-        draw.rounded_rectangle((x, y, x + 142, y + 80), radius=10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
-        draw.text((x + 12, y + 16), spec["title"], font=title_font, fill=spec["color"], anchor="lm")
+        draw.rounded_rectangle((x, y, x + CARD_W, y + CARD_H), radius=10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
+        draw.text((x + 9, y + 18), spec["title"], font=title_font, fill=spec["color"], anchor="lm")
         for index, label in enumerate(("5H", "7D")):
-            row = y + 38 + index * 20
-            draw.text((x + 12, row), label, font=label_font, fill=(138, 138, 138, 255), anchor="lm")
-            track = (x + 40, row - 3, x + 102, row + 3)
-            draw.rounded_rectangle(track, radius=3, fill=(36, 36, 36, 255))
-    draw.text((94, 128), "DS", font=cjk(12), fill=(138, 138, 138, 255), anchor="mm")
+            row = y + 44 + index * 25
+            draw.text((x + 9, row), label, font=label_font, fill=(165, 165, 165, 255), anchor="lm")
+            track = (x + 32, row - 4, x + 84, row + 4)
+            draw.rounded_rectangle(track, radius=4, fill=(36, 36, 36, 255))
+    draw.text((87, 122), "DS", font=ds_font, fill=(165, 165, 165, 255), anchor="mm")
     return image
 
 
@@ -116,10 +119,10 @@ def tracks():
             result.append({
                 "key": spec["key"],
                 "row": row_name,
-                "x": x + 40,
-                "y": y + 38 + index * 20 - 3,
-                "w": 62,
-                "h": 6,
+                "x": x + 32,
+                "y": y + 44 + index * 25 - 4,
+                "w": 52,
+                "h": 8,
                 "color": spec["color"],
             })
     return result
@@ -139,7 +142,7 @@ def render_percents(face):
         labels[value] = f"{value}%"
     for value, label in labels.items():
         image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        ImageDraw.Draw(image).text((width - 1, ascent), label, font=face, fill=(255, 255, 255, 255), anchor="rs")
+        ImageDraw.Draw(image).text((width - 1, height / 2), label, font=face, fill=(255, 255, 255, 255), anchor="rm")
         name = "pna.png" if value is None else f"p{value:03d}.png"
         images[value] = (image, name)
     return images, width, height
@@ -442,11 +445,12 @@ def main():
         raise RuntimeError(background.size)
     save(background, "bg.png")
 
-    clock_font = font(38, True)
-    date_font = cjk(13)
-    balance_font = font(20, True)
-    percent_font = font(12, True)
+    clock_font = font(48, True)
+    date_font = cjk(16, True)
+    balance_font = font(28, True)
+    percent_font = font(18, True)
     white = (255, 255, 255, 255)
+    muted = (170, 170, 170, 255)
 
     digit_width = max(glyph(clock_font, str(number), white).width for number in range(10))
     clock_digits = [cell(clock_font, str(number), white, digit_width) for number in range(10)]
@@ -470,21 +474,21 @@ def main():
     marks = {"月": "dty.png", "日": "dtr.png", "周": "dtw.png"}
     mark_images = {}
     for char, name in marks.items():
-        mark_images[char] = glyph(date_font, char, (138, 138, 138, 255))
+        mark_images[char] = glyph(date_font, char, muted)
         save(mark_images[char].rotate(270, expand=True), name)
-    week_width = max(glyph(date_font, char, (138, 138, 138, 255)).width for char in WEEKDAYS)
+    week_width = max(glyph(date_font, char, muted).width for char in WEEKDAYS)
     week_images = []
     for index, char in enumerate(WEEKDAYS):
-        image = cell(date_font, char, (138, 138, 138, 255), week_width)
+        image = cell(date_font, char, muted, week_width)
         week_images.append(image)
         save(image.rotate(270, expand=True), f"w{chr(ord('a') + index)}.png")
-    space = max(4, int(round(date_font.getlength(" "))))
-    # "00月00日" + two spaces + "周" + weekday. Spaces are gaps, not widgets.
+    space = max(5, int(round(date_font.getlength(" "))))
+    # "00月00日" + one space + "周" + weekday. Spaces are gaps, not widgets.
     date_pieces = [
         date_digits[1], date_digits[1], mark_images["月"], date_digits[1], date_digits[7], mark_images["日"],
         mark_images["周"], week_images[1],
     ]
-    gap_after = [0, 0, 0, 0, 0, space * 2, 0, 0]
+    gap_after = [0, 0, 0, 0, 0, space, 0, 0]
     total = sum(piece.width for piece in date_pieces) + sum(gap_after)
     date_left = int(round(DATE_CENTER[0] - total / 2))
     date_top = int(round(DATE_CENTER[1] - date_pieces[0].height / 2))
@@ -527,8 +531,8 @@ def main():
     for spec in CARDS:
         x, y = spec["origin"]
         for index in range(2):
-            row = y + 38 + index * 20
-            lx = x + 142 - 12 - percent_width
+            row = y + 44 + index * 25
+            lx = x + CARD_W - 8 - percent_width
             ly = int(round(row - percent_height / 2))
             _turned, rect = place(percent_images[0][0], lx, ly)
             percent_rects.append(rect)
