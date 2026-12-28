@@ -4,9 +4,10 @@
 // Edit build_face.py and run it again; this file is rebuilt.
 
 var SCREEN_W = 490
-var CLOCK = [{"x": 115, "y": 17, "w": 61, "h": 30}, {"x": 115, "y": 47, "w": 61, "h": 30}, {"x": 115, "y": 77, "w": 61, "h": 18}, {"x": 115, "y": 95, "w": 61, "h": 30}, {"x": 115, "y": 125, "w": 61, "h": 30}]
-var DATE = [{"x": 89, "y": 19, "w": 19, "h": 13}, {"x": 89, "y": 32, "w": 19, "h": 13}, {"x": 89, "y": 45, "w": 19, "h": 18}, {"x": 89, "y": 63, "w": 19, "h": 13}, {"x": 89, "y": 76, "w": 19, "h": 13}, {"x": 89, "y": 89, "w": 19, "h": 18}, {"x": 89, "y": 113, "w": 19, "h": 18}, {"x": 89, "y": 131, "w": 19, "h": 18}]
-var BALANCE = {"slots": 10, "centerX": 84, "top": 134, "height": 41, "widths": {"0": 20, "1": 20, "2": 20, "3": 20, "4": 20, "5": 20, "6": 20, "7": 20, "8": 20, "9": 20, "¥": 20, "$": 20, ".": 10, "-": 12}, "sources": {"0": "bl0.png", "1": "bl1.png", "2": "bl2.png", "3": "bl3.png", "4": "bl4.png", "5": "bl5.png", "6": "bl6.png", "7": "bl7.png", "8": "bl8.png", "9": "bl9.png", "¥": "blyen.png", "$": "blusd.png", ".": "bldot.png", "-": "bldash.png"}}
+var BATTERY = {"slots": 4, "left": 91, "top": 8, "height": 19, "widths": {"0": 9, "1": 9, "2": 9, "3": 9, "4": 9, "5": 9, "6": 9, "7": 9, "8": 9, "9": 9, "%": 14, "-": 6}, "sources": {"0": "bt0.png", "1": "bt1.png", "2": "bt2.png", "3": "bt3.png", "4": "bt4.png", "5": "bt5.png", "6": "bt6.png", "7": "bt7.png", "8": "bt8.png", "9": "bt9.png", "%": "btpct.png", "-": "btdash.png"}, "lowSources": {"0": "br0.png", "1": "br1.png", "2": "br2.png", "3": "br3.png", "4": "br4.png", "5": "br5.png", "6": "br6.png", "7": "br7.png", "8": "br8.png", "9": "br9.png", "%": "brpct.png", "-": "brdash.png"}, "bar": {"x": 62, "y": 14, "w": 20, "h": 8, "okColor": 4054167, "lowColor": 15227482, "lowThreshold": 20}}
+var CLOCK = [{"x": 109, "y": 17, "w": 61, "h": 30}, {"x": 109, "y": 47, "w": 61, "h": 30}, {"x": 109, "y": 77, "w": 61, "h": 18}, {"x": 109, "y": 95, "w": 61, "h": 30}, {"x": 109, "y": 125, "w": 61, "h": 30}]
+var DATE = [{"x": 87, "y": 19, "w": 19, "h": 13}, {"x": 87, "y": 32, "w": 19, "h": 13}, {"x": 87, "y": 45, "w": 19, "h": 18}, {"x": 87, "y": 63, "w": 19, "h": 13}, {"x": 87, "y": 76, "w": 19, "h": 13}, {"x": 87, "y": 89, "w": 19, "h": 18}, {"x": 87, "y": 113, "w": 19, "h": 18}, {"x": 87, "y": 131, "w": 19, "h": 18}]
+var BALANCE = {"slots": 10, "centerX": 84, "top": 136, "height": 41, "widths": {"0": 20, "1": 20, "2": 20, "3": 20, "4": 20, "5": 20, "6": 20, "7": 20, "8": 20, "9": 20, "¥": 20, "$": 20, ".": 10, "-": 12}, "sources": {"0": "bl0.png", "1": "bl1.png", "2": "bl2.png", "3": "bl3.png", "4": "bl4.png", "5": "bl5.png", "6": "bl6.png", "7": "bl7.png", "8": "bl8.png", "9": "bl9.png", "¥": "blyen.png", "$": "blusd.png", ".": "bldot.png", "-": "bldash.png"}}
 var PERCENTS = [{"x": 131, "y": 246, "w": 29, "h": 66}, {"x": 103, "y": 246, "w": 29, "h": 66}, {"x": 131, "y": 403, "w": 29, "h": 66}, {"x": 103, "y": 403, "w": 29, "h": 66}, {"x": 37, "y": 246, "w": 29, "h": 66}, {"x": 9, "y": 246, "w": 29, "h": 66}, {"x": 37, "y": 403, "w": 29, "h": 66}, {"x": 9, "y": 403, "w": 29, "h": 66}]
 var BARS = [{key:'claude',row:'five_hour',x:197,y:43,w:42,h:8,color:0xE8843C},{key:'claude',row:'seven_day',x:197,y:71,w:42,h:8,color:0xE8843C},{key:'codex_s',row:'five_hour',x:354,y:43,w:42,h:8,color:0x3DDC97},{key:'codex_s',row:'seven_day',x:354,y:71,w:42,h:8,color:0x3DDC97},{key:'codex_c',row:'five_hour',x:197,y:137,w:42,h:8,color:0x2FBF8A},{key:'codex_c',row:'seven_day',x:197,y:165,w:42,h:8,color:0x2FBF8A},{key:'ag_gemini',row:'five_hour',x:354,y:137,w:42,h:8,color:0x6C8CFF},{key:'ag_gemini',row:'seven_day',x:354,y:165,w:42,h:8,color:0x6C8CFF}]
 var WEEK_SRC = ['wa.png', 'wb.png', 'wc.png', 'wd.png', 'we.png', 'wf.png', 'wg.png']
@@ -116,7 +117,7 @@ function makeImage(rect, src, level) {
   return hmUI.createWidget(hmUI.widget.IMG, { x: rect.x, y: rect.y, w: rect.w, h: rect.h, src: src, show_level: level })
 }
 
-function paint(widgets, sensor, quota) {
+function paint(widgets, sensor, batSensor, quota) {
   var clock = pad(sensor.hour) + ':' + pad(sensor.minute)
   var month = pad(sensor.month)
   var day = pad(sensor.day)
@@ -132,6 +133,57 @@ function paint(widgets, sensor, quota) {
   var filled = 0
   var field = null
   var block = null
+  var bat = null
+  var batText = '--'
+  var batLow = false
+  var batSources = BATTERY.sources
+  var batBar = BATTERY.bar
+  var batFilled = 0
+  var activeBar = null
+  var inactiveBar = null
+
+  try {
+    if (batSensor && typeof batSensor.current === 'number' && !isNaN(batSensor.current)) {
+      bat = percent(batSensor.current)
+    }
+  } catch (error) {}
+  if (bat !== null) {
+    batText = '' + bat + '%'
+    batLow = bat <= batBar.lowThreshold
+    if (batLow) batSources = BATTERY.lowSources
+  }
+  left = BATTERY.left
+  for (index = 0; index < widgets.bat.length; index++) {
+    if (index >= batText.length || !BATTERY.widths[batText.charAt(index)]) {
+      hideImage(widgets.bat[index])
+      continue
+    }
+    width = BATTERY.widths[batText.charAt(index)]
+    showImage(widgets.bat[index], {
+      x: 192 - (BATTERY.top + BATTERY.height),
+      y: left,
+      w: BATTERY.height,
+      h: width
+    }, batSources[batText.charAt(index)])
+    left += width
+  }
+  if (bat === null || bat === 0) {
+    widgets.batBarOk.setProperty(hmUI.prop.VISIBLE, false)
+    widgets.batBarLow.setProperty(hmUI.prop.VISIBLE, false)
+  } else {
+    batFilled = Math.round(batBar.w * bat / 100)
+    if (batFilled < 1) batFilled = 1
+    activeBar = batLow ? widgets.batBarLow : widgets.batBarOk
+    inactiveBar = batLow ? widgets.batBarOk : widgets.batBarLow
+    inactiveBar.setProperty(hmUI.prop.VISIBLE, false)
+    activeBar.setProperty(hmUI.prop.VISIBLE, true)
+    activeBar.setProperty(hmUI.prop.MORE, {
+      x: 192 - (batBar.y + batBar.h),
+      y: batBar.x,
+      w: batBar.h,
+      h: batFilled
+    })
+  }
 
   for (index = 0; index < CLOCK.length; index++) {
     showImage(widgets.clock[index], CLOCK[index], clock.charAt(index) === ':' ? 'ckc.png' : 'ck' + clock.charAt(index) + '.png')
@@ -193,9 +245,33 @@ function drawFace() {
   faceDrawn = true
   var level = showLevels()
   var sensor = hmSensor.createSensor(hmSensor.id.TIME)
-  var widgets = { clock: [], date: [], balance: [], percents: [], bars: [] }
+  var batSensor = null
+  var batEvt = undefined
+  try {
+    batSensor = hmSensor.createSensor(hmSensor.id.BATTERY)
+  } catch (error) {}
+  var widgets = { bat: [], batBarOk: null, batBarLow: null, clock: [], date: [], balance: [], percents: [], bars: [] }
   var index = 0
   hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 192, h: 490, src: 'bg.png', show_level: level })
+  widgets.batBarOk = hmUI.createWidget(hmUI.widget.FILL_RECT, {
+    x: 192 - (BATTERY.bar.y + BATTERY.bar.h),
+    y: BATTERY.bar.x,
+    w: BATTERY.bar.h,
+    h: 1,
+    color: BATTERY.bar.okColor,
+    show_level: level
+  })
+  widgets.batBarLow = hmUI.createWidget(hmUI.widget.FILL_RECT, {
+    x: 192 - (BATTERY.bar.y + BATTERY.bar.h),
+    y: BATTERY.bar.x,
+    w: BATTERY.bar.h,
+    h: 1,
+    color: BATTERY.bar.lowColor,
+    show_level: level
+  })
+  for (index = 0; index < BATTERY.slots; index++) {
+    widgets.bat.push(hmUI.createWidget(hmUI.widget.IMG, { x: 0, y: 0, w: 1, h: 1, src: 'bt0.png', show_level: level }))
+  }
   for (index = 0; index < CLOCK.length; index++) widgets.clock.push(makeImage(CLOCK[index], 'ck0.png', level))
   for (index = 0; index < DATE.length; index++) widgets.date.push(makeImage(DATE[index], 'dt0.png', level))
   for (index = 0; index < BALANCE.slots; index++) {
@@ -212,13 +288,21 @@ function drawFace() {
       show_level: level
     }))
   }
-  paint(widgets, sensor, loadQuota())
+  paint(widgets, sensor, batSensor, loadQuota())
   hmUI.createWidget(hmUI.widget.WIDGET_DELEGATE, {
-    resume_call: function () { paint(widgets, sensor, loadQuota()) },
+    resume_call: function () { paint(widgets, sensor, batSensor, loadQuota()) },
     show_level: level
   })
   try {
-    sensor.addEventListener(sensor.event.MINUTEEND, function () { paint(widgets, sensor, loadQuota()) })
+    sensor.addEventListener(sensor.event.MINUTEEND, function () { paint(widgets, sensor, batSensor, loadQuota()) })
+  } catch (error) {}
+  try {
+    if (batSensor) {
+      batEvt = (batSensor.event && batSensor.event.CHANGE) || (hmSensor.event && hmSensor.event.CHANGE)
+      if (batEvt !== undefined) {
+        batSensor.addEventListener(batEvt, function () { paint(widgets, sensor, batSensor, loadQuota()) })
+      }
+    }
   } catch (error) {}
 }
 

@@ -60,17 +60,24 @@ def card(draw, spec):
         row = y + 43 + index * 28
         text(draw, label, (x + 8, row), font(15, True), (145, 145, 145, 255), "lm")
         meter(draw, (x + 31, row - 4), value, spec["color"])
-        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 7, row), font(25, True), (212, 212, 212, 255), "rm")
+        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 7, row), font(25, True), (200, 200, 200, 255), "rm")
 
 
 def main():
     image = Image.new("RGBA", (WIDTH * SCALE, HEIGHT * SCALE), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
     draw.line([160 * SCALE, 14 * SCALE, 160 * SCALE, 178 * SCALE], fill=(40, 40, 40, 255), width=SCALE)
-    text(draw, "21:08", (86, 46), font(54, True), (212, 212, 212, 255))
-    text(draw, "11月17日 周二", (84, 93), cjk(18, True), (145, 145, 145, 255))
-    text(draw, "DeepSeek", (84, 121), font(18, True), (77, 150, 255, 255))
-    text(draw, "¥86.20", (84, 154), font(36, True), (212, 212, 212, 255))
+    rounded(draw, (60, 12, 83, 23), 3, fill=(0, 0, 0, 255), outline=(145, 145, 145, 255), width=1)
+    draw.rectangle([84 * SCALE, 15 * SCALE, 85 * SCALE + (SCALE - 1), 20 * SCALE + (SCALE - 1)], fill=(145, 145, 145, 255))
+    bat_value = 82
+    bat_fill = max(1, round(20 * bat_value / 100))
+    bat_color = (232, 90, 90, 255) if bat_value <= 20 else (61, 220, 151, 255)
+    draw.rectangle([62 * SCALE, 14 * SCALE, (62 + bat_fill) * SCALE - 1, 22 * SCALE - 1], fill=bat_color)
+    text(draw, f"{bat_value}%", (91, 18), font(16, True), (200, 200, 200, 255), "lm")
+    text(draw, "21:08", (86, 52), font(54, True), (200, 200, 200, 255))
+    text(draw, "11月17日 周二", (84, 96), cjk(18, True), (145, 145, 145, 255))
+    text(draw, "DeepSeek", (84, 123), font(18, True), (77, 150, 255, 255))
+    text(draw, "¥86.20", (84, 156), font(36, True), (200, 200, 200, 255))
     for spec in CARDS:
         card(draw, spec)
 
