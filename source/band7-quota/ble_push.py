@@ -11,6 +11,7 @@ from ~/Library/Application Support/RemoteEinkDashboard/band7-ble.json (mode 0600
 
 import asyncio
 import datetime
+import fcntl
 import json
 import os
 import struct
@@ -608,7 +609,10 @@ def main(argv=None) -> int:
     positional = [a for a in args if not a.startswith("-")]
     pkg = Path(positional[0]).resolve() if positional else DEFAULT_PACKAGE
     cfg = Path(os.environ.get("BAND7_BLE_CONFIG", str(DEFAULT_CONFIG)))
-    result = asyncio.run(push_watchface(pkg, cfg, auth_only=auth_only))
+    lock_path = Path("/tmp/band7-ble-push.lock")
+    with lock_path.open("w", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        result = asyncio.run(push_watchface(pkg, cfg, auth_only=auth_only))
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result.get("status") in {"installed", "authenticated", "away"} else 1
 

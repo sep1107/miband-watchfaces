@@ -60,17 +60,17 @@ def card(draw, spec):
         row = y + 43 + index * 28
         text(draw, label, (x + 8, row), font(15, True), (145, 145, 145, 255), "lm")
         meter(draw, (x + 31, row - 4), value, spec["color"])
-        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 7, row), font(25, True), (218, 218, 218, 255), "rm")
+        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 7, row), font(25, True), (212, 212, 212, 255), "rm")
 
 
 def main():
     image = Image.new("RGBA", (WIDTH * SCALE, HEIGHT * SCALE), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
     draw.line([160 * SCALE, 14 * SCALE, 160 * SCALE, 178 * SCALE], fill=(40, 40, 40, 255), width=SCALE)
-    text(draw, "21:08", (86, 46), font(54, True), (218, 218, 218, 255))
+    text(draw, "21:08", (86, 46), font(54, True), (212, 212, 212, 255))
     text(draw, "11月17日 周二", (84, 93), cjk(18, True), (145, 145, 145, 255))
-    text(draw, "DS", (84, 121), font(15, True), (145, 145, 145, 255))
-    text(draw, "¥86.20", (84, 154), font(36, True), (218, 218, 218, 255))
+    text(draw, "DeepSeek", (84, 121), font(18, True), (77, 150, 255, 255))
+    text(draw, "¥86.20", (84, 154), font(36, True), (212, 212, 212, 255))
     for spec in CARDS:
         card(draw, spec)
 

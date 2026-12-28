@@ -96,7 +96,6 @@ def draw_chrome():
     draw = ImageDraw.Draw(image)
     title_font = font(18, True)
     label_font = font(15, True)
-    ds_font = font(15, True)
     draw.line([(160, 14), (160, 178)], fill=(40, 40, 40, 255), width=1)
     for spec in CARDS:
         x, y = spec["origin"]
@@ -107,7 +106,7 @@ def draw_chrome():
             draw.text((x + 8, row), label, font=label_font, fill=(145, 145, 145, 255), anchor="lm")
             track = (x + 31, row - 4, x + 73, row + 4)
             draw.rounded_rectangle(track, radius=4, fill=(30, 30, 30, 255))
-    draw.text((84, 121), "DS", font=ds_font, fill=(145, 145, 145, 255), anchor="mm")
+    draw.text((84, 121), "DeepSeek", font=title_font, fill=(77, 150, 255, 255), anchor="mm")
     return image
 
 
@@ -142,7 +141,7 @@ def render_percents(face):
         labels[value] = f"{value}%"
     for value, label in labels.items():
         image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        ImageDraw.Draw(image).text((width - 1, height / 2), label, font=face, fill=(218, 218, 218, 255), anchor="rm")
+        ImageDraw.Draw(image).text((width - 1, height / 2), label, font=face, fill=(212, 212, 212, 255), anchor="rm")
         name = "pna.png" if value is None else f"p{value:03d}.png"
         images[value] = (image, name)
     return images, width, height
@@ -464,7 +463,7 @@ def main():
     date_font = cjk(18, True)
     balance_font = font(36, True)
     percent_font = font(25, True)
-    white = (218, 218, 218, 255)
+    white = (212, 212, 212, 255)
     muted = (145, 145, 145, 255)
 
     digit_width = max(glyph(clock_font, str(number), white).width for number in range(10))
