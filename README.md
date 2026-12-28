@@ -17,7 +17,7 @@
 
 `source/band7-quota/` 是手环 7 横屏额度表盘。阅读时的格局是 490×192，沿用 TIME FLIES：左边大时间，右边四张卡片。卡片是 Claude Code、Codex S、Codex C、AG Gemini，统一显示 5H 和 7D 剩余比例（进度条越满表示剩余越多，缺失窗口时显示 `--`）。DeepSeek 余额在时间下方。Grok 不显示。
 
-手环屏幕本身是 192×490。表盘把这张横屏图顺时针转进竖屏像素，把屏幕逆时针转 90° 即可正常横向阅读。底色与卡片内底均为纯黑 `#000000`（仅保留细线边框），开启 `lockscreen: 1` 后亮屏与息屏显示（AOD）共用同一套图层，全屏 OPR 约 5%。`assets/quota.json` 里是示例数字；实时数字由宿主机写入安装包后同步。改画面后运行 `python3 source/band7-quota/build_face.py`，脚本会在 `source/band7-quota/build/` 生成横屏校验图 `band7-mapping-check.png` 和竖屏预览图 `band7-device-preview.png` 并校验映射与 OPR；确认画面后再打包生成 `source/band7-quota/dist/band7-quota.bin`（不提交到主分支）。
+手环屏幕本身是 192×490。表盘把这张横屏图顺时针转进竖屏像素，把屏幕逆时针转 90° 即可正常横向阅读。底色与卡片内底均为纯黑 `#000000`（仅保留细线边框），开启 `lockscreen: 1` 后亮屏与息屏显示（AOD）共用同一套图层，全屏 OPR 约 5%。`assets/quota.json` 里是示例数字；`refresh_quota.py` 将实时额度打进 `dist/band7-quota.bin`，并调用 `ble_push.py` 由 macOS 蓝牙（BLE）直接向手环完成 ECDH-B163/AES 鉴权、系统对时与表盘 DFU 推送，无需连接安卓手机（本机蓝牙密钥保存在仓库外的私有配置）。改画面后运行 `python3 source/band7-quota/build_face.py`，脚本会在 `source/band7-quota/build/` 生成横屏校验图 `band7-mapping-check.png` 和竖屏预览图 `band7-device-preview.png` 并校验映射与 OPR；确认画面后再打包生成 `source/band7-quota/dist/band7-quota.bin`（不提交到主分支）。
 
 ## Xiaomi Smart Band 10 Pro 开发状态
 

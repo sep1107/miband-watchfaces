@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Refresh the Band 7 quota face from the dashboard collectors.
+"""Refresh the Band 7 quota face from the dashboard collectors and push over Mac BLE.
 
-The band has no network. A changed quota package is installed only when the
-connected phone is already on the Mi Fitness face page. This does not open
-menus or draw the lock pattern.
+The band has no network. When quota values change (or --force is given), this
+repacks assets/quota.json inside dist/band7-quota.bin and pushes the updated
+watchface directly from macOS over Bluetooth Low Energy via ble_push.py,
+syncing the band's wall-clock time on every connection.
 """
 
 import json
@@ -15,20 +16,18 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-QUOTA_PATH = ROOT / "assets" / "quota.json"
+LIVE_QUOTA_PATH = ROOT / "dist" / "quota.json"
 SENT_PATH = ROOT / "dist" / "last-sent.json"
 PACKAGE_PATH = ROOT / "dist" / "band7-quota.bin"
+BLE_PUSH = ROOT / "ble_push.py"
+APP_SUPPORT = Path.home() / "Library" / "Application Support" / "RemoteEinkDashboard"
+BLE_PYTHON = APP_SUPPORT / "band7-ble-venv" / "bin" / "python"
+BLE_CONFIG = Path(os.environ.get("BAND7_BLE_CONFIG", str(APP_SUPPORT / "band7-ble.json")))
 COLLECTOR = Path("/Users/sep/Developer/应用Apps/远程墨水看板RemoteEinkDashboard/collector")
 NODE = "/opt/homebrew/bin/node"
-ADB = "/opt/homebrew/bin/adb"
 SSH = "/usr/bin/ssh"
 SSH_KEY = Path.home() / ".ssh" / "grok2api_server_ed25519"
 SSH_HOST = "root@172.245.112.73"
-CACHE = "/sdcard/Android/data/com.mi.health/files/WatchFace/20430248282d0164e4e917478982339b"
-LOG = "/sdcard/Android/data/com.mi.health/files/log/XiaomiFit.main.log"
-PHONE_BIN = "/sdcard/Download/band7-quota.bin"
-PHONE_SCRIPT = "/sdcard/Download/replace-face.sh"
-OFFICIAL_SIZE = 164128
 
 
 def run(args, **kwargs):
@@ -99,11 +98,9 @@ def body(quota):
 
 
 def write_quota(quota):
+    LIVE_QUOTA_PATH.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(quota, ensure_ascii=False, indent=2) + "\n"
-    QUOTA_PATH.write_text(text, encoding="utf-8")
-    target = ROOT / "assets" / "smart-band-7" / "quota.json"
-    if target.parent.exists():
-        target.write_text(text, encoding="utf-8")
+    LIVE_QUOTA_PATH.write_text(text, encoding="utf-8")
     return text.encode("utf-8")
 
 
@@ -112,7 +109,7 @@ def pack(payload):
         raise RuntimeError("existing face package is missing")
     PACKAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
     temporary = PACKAGE_PATH.with_suffix(".tmp")
-    with zipfile.ZipFile(PACKAGE_PATH) as source, zipfile.ZipFile(temporary, "w") as output:
+    with zipfile.ZipFile(PACKAGE_PATH) as source, zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as output:
         replaced = False
         for info in source.infolist():
             data = payload if info.filename == "assets/quota.json" else source.read(info.filename)
@@ -124,79 +121,24 @@ def pack(payload):
     temporary.replace(PACKAGE_PATH)
 
 
-def adb(*args, check=True):
-    completed = subprocess.run([ADB, *args], text=True, capture_output=True)
-    if check and completed.returncode != 0:
-        raise RuntimeError(completed.stderr.strip() or "adb failed")
-    return completed
-
-
-def phone_ready():
-    devices = adb("devices").stdout
-    return any(line.endswith("\tdevice") for line in devices.splitlines())
-
-
-def use_button():
-    adb("shell", "input", "keyevent", "224")
-    adb("shell", "svc", "power", "stayon", "usb")
-    time.sleep(1)
-    adb("shell", "uiautomator", "dump", "/sdcard/uidump.xml")
-    xml = adb("shell", "cat", "/sdcard/uidump.xml").stdout
-    if "绘制您的图案" in xml or "向上滑动解锁" in xml:
-        return "locked", None
-    if "表盘管理" not in xml and "G-功能" not in xml:
-        return "away", None
-    import re
-    for node in re.findall(r"<node\b[^>]*>", xml):
-        text = re.search(r'text="([^"]*)"', node)
-        bounds = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
-        if not text or text.group(1) != "使用" or not bounds:
-            continue
-        x1, y1, x2, y2 = (int(bounds.group(i)) for i in range(1, 5))
-        if y1 > 1000:
-            return "ready", ((x1 + x2) // 2, (y1 + y2) // 2)
-    return "away", None
-
-
-def install():
-    state, point = use_button()
-    if state != "ready":
-        adb("shell", "svc", "power", "stayon", "false")
-        return state
-    script = """#!/system/bin/sh
-f=__CACHE__
-src=__SRC__
-end=$(( $(date +%s) + 35 ))
-echo START $(date +%T) $(stat -c %s "$f") $(stat -c %s "$src")
-while [ "$(date +%s)" -lt "$end" ]; do
-  s=$(stat -c %s "$f" 2>/dev/null || echo 0)
-  if [ "$s" = "__SIZE__" ]; then
-    cp "$src" "$f"
-    echo REPLACED $(date +%T) $(stat -c %s "$f")
-  fi
-done
-echo END $(date +%T) $(stat -c %s "$f")
-""".replace("__CACHE__", CACHE).replace("__SRC__", PHONE_BIN).replace("__SIZE__", str(OFFICIAL_SIZE))
-    local_script = Path("/tmp/replace-face.sh")
-    local_script.write_text(script, encoding="utf-8")
-    adb("push", str(PACKAGE_PATH), PHONE_BIN)
-    adb("push", str(local_script), PHONE_SCRIPT)
-    log_before = int(adb("shell", "wc", "-c", LOG).stdout.split()[0])
-    proc = subprocess.Popen([ADB, "shell", "sh", PHONE_SCRIPT], stdout=subprocess.PIPE, text=True)
-    time.sleep(0.4)
-    adb("shell", "input", "tap", str(point[0]), str(point[1]))
-    output, _ = proc.communicate(timeout=45)
-    adb("shell", "rm", "-f", PHONE_SCRIPT)
-    adb("shell", "svc", "power", "stayon", "false")
-    if "REPLACED" not in output:
-        return "missed"
-    fresh = adb("shell", "tail", "-c", f"+{log_before}", LOG).stdout
-    if "installFace onStop: 0" not in fresh or "onInstallRet: 100" not in fresh:
-        return "rejected"
-    size = adb("shell", "stat", "-c", "%s", CACHE).stdout.strip()
-    if size != str(PACKAGE_PATH.stat().st_size):
-        return "mismatch"
-    return "installed"
+def install_ble():
+    if not BLE_CONFIG.is_file():
+        return {"status": "unconfigured", "detail": f"missing {BLE_CONFIG}"}
+    python_bin = str(BLE_PYTHON) if BLE_PYTHON.is_file() else sys.executable
+    completed = subprocess.run(
+        [python_bin, str(BLE_PUSH), str(PACKAGE_PATH)],
+        text=True,
+        capture_output=True,
+        timeout=90,
+    )
+    stdout = completed.stdout.strip()
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or stdout or "ble_push failed"
+        raise RuntimeError(detail)
+    lines = [line for line in stdout.splitlines() if line.strip()]
+    if not lines:
+        raise RuntimeError("ble_push returned empty output")
+    return json.loads(lines[-1])
 
 
 def main():
@@ -211,25 +153,22 @@ def main():
         return 0
     payload = write_quota(quota)
     pack(payload)
-    if not phone_ready():
-        print("packed; phone not connected")
-        return 0
-    result = install()
-    if result == "installed":
+    outcome = install_ble()
+    status = outcome.get("status", "failed")
+    if status == "installed":
         SENT_PATH.write_text(json.dumps(quota, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(result)
+    print(status)
+    print(json.dumps(outcome, ensure_ascii=False))
     print(json.dumps(body(quota), ensure_ascii=False))
-    return 0 if result in {"installed", "locked", "away"} else 1
+    return 0 if status in {"installed", "away", "unconfigured"} else 1
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except subprocess.TimeoutExpired:
-        subprocess.run([ADB, "shell", "svc", "power", "stayon", "false"], check=False)
-        print("install timed out")
+        print("ble push timed out")
         raise SystemExit(1)
     except Exception as error:
-        subprocess.run([ADB, "shell", "svc", "power", "stayon", "false"], check=False)
         print(f"refresh failed: {error}")
         raise SystemExit(1)
