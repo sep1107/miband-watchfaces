@@ -4,11 +4,11 @@
 // Edit build_face.py and run it again; this file is rebuilt.
 
 var SCREEN_W = 490
-var CLOCK = [{"x": 119, "y": 25, "w": 55, "h": 27}, {"x": 119, "y": 52, "w": 55, "h": 27}, {"x": 119, "y": 79, "w": 55, "h": 16}, {"x": 119, "y": 95, "w": 55, "h": 27}, {"x": 119, "y": 122, "w": 55, "h": 27}]
-var DATE = [{"x": 91, "y": 30, "w": 17, "h": 11}, {"x": 91, "y": 41, "w": 17, "h": 11}, {"x": 91, "y": 52, "w": 17, "h": 16}, {"x": 91, "y": 68, "w": 17, "h": 11}, {"x": 91, "y": 79, "w": 17, "h": 11}, {"x": 91, "y": 90, "w": 17, "h": 16}, {"x": 91, "y": 111, "w": 17, "h": 16}, {"x": 91, "y": 127, "w": 17, "h": 16}]
-var BALANCE = {"slots": 10, "centerX": 87, "top": 137, "height": 32, "widths": {"0": 16, "1": 16, "2": 16, "3": 16, "4": 16, "5": 16, "6": 16, "7": 16, "8": 16, "9": 16, "¥": 16, "$": 16, ".": 8, "-": 10}, "sources": {"0": "bl0.png", "1": "bl1.png", "2": "bl2.png", "3": "bl3.png", "4": "bl4.png", "5": "bl5.png", "6": "bl6.png", "7": "bl7.png", "8": "bl8.png", "9": "bl9.png", "¥": "blyen.png", "$": "blusd.png", ".": "bldot.png", "-": "bldash.png"}}
-var PERCENTS = [{"x": 131, "y": 266, "w": 21, "h": 48}, {"x": 107, "y": 266, "w": 21, "h": 48}, {"x": 131, "y": 418, "w": 21, "h": 48}, {"x": 107, "y": 418, "w": 21, "h": 48}, {"x": 39, "y": 266, "w": 21, "h": 48}, {"x": 15, "y": 266, "w": 21, "h": 48}, {"x": 39, "y": 418, "w": 21, "h": 48}, {"x": 15, "y": 418, "w": 21, "h": 48}]
-var BARS = [{key:'claude',row:'five_hour',x:206,y:46,w:52,h:8,color:0xE8843C},{key:'claude',row:'seven_day',x:206,y:71,w:52,h:8,color:0xE8843C},{key:'codex_s',row:'five_hour',x:358,y:46,w:52,h:8,color:0x3DDC97},{key:'codex_s',row:'seven_day',x:358,y:71,w:52,h:8,color:0x3DDC97},{key:'codex_c',row:'five_hour',x:206,y:138,w:52,h:8,color:0x2FBF8A},{key:'codex_c',row:'seven_day',x:206,y:163,w:52,h:8,color:0x2FBF8A},{key:'ag_gemini',row:'five_hour',x:358,y:138,w:52,h:8,color:0x6C8CFF},{key:'ag_gemini',row:'seven_day',x:358,y:163,w:52,h:8,color:0x6C8CFF}]
+var CLOCK = [{"x": 115, "y": 17, "w": 61, "h": 30}, {"x": 115, "y": 47, "w": 61, "h": 30}, {"x": 115, "y": 77, "w": 61, "h": 18}, {"x": 115, "y": 95, "w": 61, "h": 30}, {"x": 115, "y": 125, "w": 61, "h": 30}]
+var DATE = [{"x": 89, "y": 19, "w": 19, "h": 13}, {"x": 89, "y": 32, "w": 19, "h": 13}, {"x": 89, "y": 45, "w": 19, "h": 18}, {"x": 89, "y": 63, "w": 19, "h": 13}, {"x": 89, "y": 76, "w": 19, "h": 13}, {"x": 89, "y": 89, "w": 19, "h": 18}, {"x": 89, "y": 113, "w": 19, "h": 18}, {"x": 89, "y": 131, "w": 19, "h": 18}]
+var BALANCE = {"slots": 10, "centerX": 84, "top": 134, "height": 41, "widths": {"0": 20, "1": 20, "2": 20, "3": 20, "4": 20, "5": 20, "6": 20, "7": 20, "8": 20, "9": 20, "¥": 20, "$": 20, ".": 10, "-": 12}, "sources": {"0": "bl0.png", "1": "bl1.png", "2": "bl2.png", "3": "bl3.png", "4": "bl4.png", "5": "bl5.png", "6": "bl6.png", "7": "bl7.png", "8": "bl8.png", "9": "bl9.png", "¥": "blyen.png", "$": "blusd.png", ".": "bldot.png", "-": "bldash.png"}}
+var PERCENTS = [{"x": 131, "y": 246, "w": 29, "h": 66}, {"x": 103, "y": 246, "w": 29, "h": 66}, {"x": 131, "y": 403, "w": 29, "h": 66}, {"x": 103, "y": 403, "w": 29, "h": 66}, {"x": 37, "y": 246, "w": 29, "h": 66}, {"x": 9, "y": 246, "w": 29, "h": 66}, {"x": 37, "y": 403, "w": 29, "h": 66}, {"x": 9, "y": 403, "w": 29, "h": 66}]
+var BARS = [{key:'claude',row:'five_hour',x:197,y:43,w:42,h:8,color:0xE8843C},{key:'claude',row:'seven_day',x:197,y:71,w:42,h:8,color:0xE8843C},{key:'codex_s',row:'five_hour',x:354,y:43,w:42,h:8,color:0x3DDC97},{key:'codex_s',row:'seven_day',x:354,y:71,w:42,h:8,color:0x3DDC97},{key:'codex_c',row:'five_hour',x:197,y:137,w:42,h:8,color:0x2FBF8A},{key:'codex_c',row:'seven_day',x:197,y:165,w:42,h:8,color:0x2FBF8A},{key:'ag_gemini',row:'five_hour',x:354,y:137,w:42,h:8,color:0x6C8CFF},{key:'ag_gemini',row:'seven_day',x:354,y:165,w:42,h:8,color:0x6C8CFF}]
 var WEEK_SRC = ['wa.png', 'wb.png', 'wc.png', 'wd.png', 'we.png', 'wf.png', 'wg.png']
 var SAMPLE = {
   sample: true,
@@ -29,11 +29,21 @@ function decode(buffer, length) {
   var count = length
   var text = ''
   var index = 0
+  var b = 0
   if (typeof count !== 'number' || count < 2 || count > bytes.length) {
     count = 0
     while (count < bytes.length && bytes[count] !== 0) count++
   }
-  for (index = 0; index < count; index++) text += String.fromCharCode(bytes[index])
+  while (index < count) {
+    b = bytes[index++]
+    if (b < 0x80) {
+      text += String.fromCharCode(b)
+    } else if ((b & 0xe0) === 0xc0 && index < count) {
+      text += String.fromCharCode(((b & 0x1f) << 6) | (bytes[index++] & 0x3f))
+    } else if ((b & 0xf0) === 0xe0 && index + 1 < count) {
+      text += String.fromCharCode(((b & 0x0f) << 12) | ((bytes[index++] & 0x3f) << 6) | (bytes[index++] & 0x3f))
+    }
+  }
   return text
 }
 
@@ -60,9 +70,14 @@ function percent(value) {
 
 function balanceText(value) {
   if (value === null || value === undefined || value === '' || value === '--') return '--'
-  var text = '' + value
-  if (text.indexOf('¥') === 0 || text.indexOf('$') === 0) return text
-  return '¥' + text
+  var text = ('' + value).replace(/^\s+|\s+$/g, '')
+  var prefix = '¥'
+  while (text.length > 0 && (text.charAt(0) === '¥' || text.charAt(0) === '￥' || text.charAt(0) === '$')) {
+    if (text.charAt(0) === '$') prefix = '$'
+    text = text.slice(1)
+  }
+  if (!text || text === '--') return '--'
+  return prefix + text
 }
 
 function weekIndex(sensor) {

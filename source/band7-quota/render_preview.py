@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Landscape 490×192 quota face preview (2× HiDPI), matching build_face.py enlarged typography."""
+"""Landscape 490×192 quota face preview (2× HiDPI), matching build_face.py large-number typography."""
 
 from PIL import Image, ImageDraw, ImageFont
 
 WIDTH = 490
 HEIGHT = 192
 SCALE = 2
-TRACK = (36, 36, 36, 255)
-CARD_W = 148
-CARD_H = 88
+TRACK = (30, 30, 30, 255)
+CARD_W = 153
+CARD_H = 90
 CARDS = [
-    {"title": "Claude Code", "color": (232, 132, 60, 255), "rows": (("5H", 64), ("7D", 78)), "origin": (174, 6)},
-    {"title": "Codex S", "color": (61, 220, 151, 255), "rows": (("5H", 38), ("7D", 59)), "origin": (326, 6)},
-    {"title": "Codex C", "color": (47, 191, 138, 255), "rows": (("5H", 82), ("7D", 45)), "origin": (174, 98)},
-    {"title": "AG Gemini", "color": (108, 140, 255, 255), "rows": (("5H", 75), ("7D", 90)), "origin": (326, 98)},
+    {"title": "Claude Code", "color": (232, 132, 60, 255), "rows": (("5H", 64), ("7D", 78)), "origin": (166, 4)},
+    {"title": "Codex S", "color": (61, 220, 151, 255), "rows": (("5H", 38), ("7D", 59)), "origin": (323, 4)},
+    {"title": "Codex C", "color": (47, 191, 138, 255), "rows": (("5H", 82), ("7D", 45)), "origin": (166, 98)},
+    {"title": "AG Gemini", "color": (108, 140, 255, 255), "rows": (("5H", 75), ("7D", 90)), "origin": (323, 98)},
 ]
 
 
@@ -42,7 +42,7 @@ def rounded(draw, box, radius, fill=None, outline=None, width=1):
 
 def meter(draw, origin, value, color):
     x, y = origin
-    width = 52
+    width = 42
     height = 8
     rounded(draw, (x, y, x + width, y + height), 4, fill=TRACK)
     if value is None:
@@ -54,23 +54,23 @@ def meter(draw, origin, value, color):
 
 def card(draw, spec):
     x, y = spec["origin"]
-    rounded(draw, (x, y, x + CARD_W, y + CARD_H), 10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
-    text(draw, spec["title"], (x + 9, y + 18), font(17, True), spec["color"], "lm")
+    rounded(draw, (x, y, x + CARD_W, y + CARD_H), 10, fill=(0, 0, 0, 255), outline=(40, 40, 40, 255))
+    text(draw, spec["title"], (x + 8, y + 16), font(18, True), spec["color"], "lm")
     for index, (label, value) in enumerate(spec["rows"]):
-        row = y + 44 + index * 25
-        text(draw, label, (x + 9, row), font(14, True), (165, 165, 165, 255), "lm")
-        meter(draw, (x + 32, row - 4), value, spec["color"])
-        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 8, row), font(18, True), (255, 255, 255, 255), "rm")
+        row = y + 43 + index * 28
+        text(draw, label, (x + 8, row), font(15, True), (145, 145, 145, 255), "lm")
+        meter(draw, (x + 31, row - 4), value, spec["color"])
+        text(draw, "--" if value is None else f"{value}%", (x + CARD_W - 7, row), font(25, True), (218, 218, 218, 255), "rm")
 
 
 def main():
     image = Image.new("RGBA", (WIDTH * SCALE, HEIGHT * SCALE), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
-    draw.line([166 * SCALE, 14 * SCALE, 166 * SCALE, 178 * SCALE], fill=(48, 48, 48, 255), width=SCALE)
-    text(draw, "21:08", (87, 46), font(48, True), (255, 255, 255, 255))
-    text(draw, "11月17日 周二", (87, 92), cjk(16, True), (170, 170, 170, 255))
-    text(draw, "DS", (87, 122), font(15, True), (165, 165, 165, 255))
-    text(draw, "¥86.20", (87, 153), font(28, True), (255, 255, 255, 255))
+    draw.line([160 * SCALE, 14 * SCALE, 160 * SCALE, 178 * SCALE], fill=(40, 40, 40, 255), width=SCALE)
+    text(draw, "21:08", (86, 46), font(54, True), (218, 218, 218, 255))
+    text(draw, "11月17日 周二", (84, 93), cjk(18, True), (145, 145, 145, 255))
+    text(draw, "DS", (84, 121), font(15, True), (145, 145, 145, 255))
+    text(draw, "¥86.20", (84, 154), font(36, True), (218, 218, 218, 255))
     for spec in CARDS:
         card(draw, spec)
 

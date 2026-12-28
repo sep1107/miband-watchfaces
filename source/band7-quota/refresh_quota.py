@@ -66,6 +66,8 @@ def collect_deepseek():
     summary = completed.stdout.strip()
     if summary.lower().startswith("balance "):
         summary = summary[8:].strip()
+    while summary.startswith(("¥", "￥")):
+        summary = summary[1:].strip()
     if not summary or summary == "--":
         raise RuntimeError("DeepSeek balance is empty")
     return summary

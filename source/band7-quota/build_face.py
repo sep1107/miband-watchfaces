@@ -17,16 +17,16 @@ ASSETS = ROOT / "assets" / "smart-band-7"
 QUOTA = ROOT / "assets" / "quota.json"
 WIDTH = 490
 HEIGHT = 192
-CLOCK_CENTER = (87, 46)
-DATE_CENTER = (87, 92)
-BALANCE_CENTER = (87, 153)
-CARD_W = 148
-CARD_H = 88
+CLOCK_CENTER = (86, 46)
+DATE_CENTER = (84, 93)
+BALANCE_CENTER = (84, 154)
+CARD_W = 153
+CARD_H = 90
 CARDS = [
-    {"key": "claude", "title": "Claude Code", "color": (232, 132, 60, 255), "origin": (174, 6)},
-    {"key": "codex_s", "title": "Codex S", "color": (61, 220, 151, 255), "origin": (326, 6)},
-    {"key": "codex_c", "title": "Codex C", "color": (47, 191, 138, 255), "origin": (174, 98)},
-    {"key": "ag_gemini", "title": "AG Gemini", "color": (108, 140, 255, 255), "origin": (326, 98)},
+    {"key": "claude", "title": "Claude Code", "color": (232, 132, 60, 255), "origin": (166, 4)},
+    {"key": "codex_s", "title": "Codex S", "color": (61, 220, 151, 255), "origin": (323, 4)},
+    {"key": "codex_c", "title": "Codex C", "color": (47, 191, 138, 255), "origin": (166, 98)},
+    {"key": "ag_gemini", "title": "AG Gemini", "color": (108, 140, 255, 255), "origin": (323, 98)},
 ]
 ROWS = ("five_hour", "seven_day")
 WEEKDAYS = "一二三四五六日"
@@ -94,20 +94,20 @@ def save(image, name):
 def draw_chrome():
     image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 255))
     draw = ImageDraw.Draw(image)
-    title_font = font(17, True)
-    label_font = font(14, True)
+    title_font = font(18, True)
+    label_font = font(15, True)
     ds_font = font(15, True)
-    draw.line([(166, 14), (166, 178)], fill=(48, 48, 48, 255), width=1)
+    draw.line([(160, 14), (160, 178)], fill=(40, 40, 40, 255), width=1)
     for spec in CARDS:
         x, y = spec["origin"]
-        draw.rounded_rectangle((x, y, x + CARD_W, y + CARD_H), radius=10, fill=(0, 0, 0, 255), outline=(48, 48, 48, 255))
-        draw.text((x + 9, y + 18), spec["title"], font=title_font, fill=spec["color"], anchor="lm")
+        draw.rounded_rectangle((x, y, x + CARD_W, y + CARD_H), radius=10, fill=(0, 0, 0, 255), outline=(40, 40, 40, 255))
+        draw.text((x + 8, y + 16), spec["title"], font=title_font, fill=spec["color"], anchor="lm")
         for index, label in enumerate(("5H", "7D")):
-            row = y + 44 + index * 25
-            draw.text((x + 9, row), label, font=label_font, fill=(165, 165, 165, 255), anchor="lm")
-            track = (x + 32, row - 4, x + 84, row + 4)
-            draw.rounded_rectangle(track, radius=4, fill=(36, 36, 36, 255))
-    draw.text((87, 122), "DS", font=ds_font, fill=(165, 165, 165, 255), anchor="mm")
+            row = y + 43 + index * 28
+            draw.text((x + 8, row), label, font=label_font, fill=(145, 145, 145, 255), anchor="lm")
+            track = (x + 31, row - 4, x + 73, row + 4)
+            draw.rounded_rectangle(track, radius=4, fill=(30, 30, 30, 255))
+    draw.text((84, 121), "DS", font=ds_font, fill=(145, 145, 145, 255), anchor="mm")
     return image
 
 
@@ -119,9 +119,9 @@ def tracks():
             result.append({
                 "key": spec["key"],
                 "row": row_name,
-                "x": x + 32,
-                "y": y + 44 + index * 25 - 4,
-                "w": 52,
+                "x": x + 31,
+                "y": y + 43 + index * 28 - 4,
+                "w": 42,
                 "h": 8,
                 "color": spec["color"],
             })
@@ -142,7 +142,7 @@ def render_percents(face):
         labels[value] = f"{value}%"
     for value, label in labels.items():
         image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        ImageDraw.Draw(image).text((width - 1, height / 2), label, font=face, fill=(255, 255, 255, 255), anchor="rm")
+        ImageDraw.Draw(image).text((width - 1, height / 2), label, font=face, fill=(218, 218, 218, 255), anchor="rm")
         name = "pna.png" if value is None else f"p{value:03d}.png"
         images[value] = (image, name)
     return images, width, height
@@ -214,11 +214,21 @@ function decode(buffer, length) {
   var count = length
   var text = ''
   var index = 0
+  var b = 0
   if (typeof count !== 'number' || count < 2 || count > bytes.length) {
     count = 0
     while (count < bytes.length && bytes[count] !== 0) count++
   }
-  for (index = 0; index < count; index++) text += String.fromCharCode(bytes[index])
+  while (index < count) {
+    b = bytes[index++]
+    if (b < 0x80) {
+      text += String.fromCharCode(b)
+    } else if ((b & 0xe0) === 0xc0 && index < count) {
+      text += String.fromCharCode(((b & 0x1f) << 6) | (bytes[index++] & 0x3f))
+    } else if ((b & 0xf0) === 0xe0 && index + 1 < count) {
+      text += String.fromCharCode(((b & 0x0f) << 12) | ((bytes[index++] & 0x3f) << 6) | (bytes[index++] & 0x3f))
+    }
+  }
   return text
 }
 
@@ -245,9 +255,14 @@ function percent(value) {
 
 function balanceText(value) {
   if (value === null || value === undefined || value === '' || value === '--') return '--'
-  var text = '' + value
-  if (text.indexOf('¥') === 0 || text.indexOf('$') === 0) return text
-  return '¥' + text
+  var text = ('' + value).replace(/^\s+|\s+$/g, '')
+  var prefix = '¥'
+  while (text.length > 0 && (text.charAt(0) === '¥' || text.charAt(0) === '￥' || text.charAt(0) === '$')) {
+    if (text.charAt(0) === '$') prefix = '$'
+    text = text.slice(1)
+  }
+  if (!text || text === '--') return '--'
+  return prefix + text
 }
 
 function weekIndex(sensor) {
@@ -445,12 +460,12 @@ def main():
         raise RuntimeError(background.size)
     save(background, "bg.png")
 
-    clock_font = font(48, True)
-    date_font = cjk(16, True)
-    balance_font = font(28, True)
-    percent_font = font(18, True)
-    white = (255, 255, 255, 255)
-    muted = (170, 170, 170, 255)
+    clock_font = font(54, True)
+    date_font = cjk(18, True)
+    balance_font = font(36, True)
+    percent_font = font(25, True)
+    white = (218, 218, 218, 255)
+    muted = (145, 145, 145, 255)
 
     digit_width = max(glyph(clock_font, str(number), white).width for number in range(10))
     clock_digits = [cell(clock_font, str(number), white, digit_width) for number in range(10)]
@@ -531,8 +546,8 @@ def main():
     for spec in CARDS:
         x, y = spec["origin"]
         for index in range(2):
-            row = y + 44 + index * 25
-            lx = x + CARD_W - 8 - percent_width
+            row = y + 43 + index * 28
+            lx = x + CARD_W - 7 - percent_width
             ly = int(round(row - percent_height / 2))
             _turned, rect = place(percent_images[0][0], lx, ly)
             percent_rects.append(rect)
